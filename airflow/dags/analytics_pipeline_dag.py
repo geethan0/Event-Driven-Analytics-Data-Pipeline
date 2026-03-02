@@ -81,11 +81,8 @@ with DAG(
         task_id="bronze_to_silver",
         bash_command=f"""
             cd /opt/spark-jobs && \
-            spark-submit \
-                --master local[*] \
-                --driver-memory 1g \
-                --conf spark.sql.adaptive.enabled=true \
-                bronze_to_silver.py {PROCESS_DATE}
+            DATA_ROOT=/opt/data PYTHONUNBUFFERED=1 \
+            python3 -u bronze_to_silver.py {PROCESS_DATE}
         """,
         doc="Spark job: validate, deduplicate, and clean Bronze data into Silver Parquet.",
     )
@@ -95,11 +92,8 @@ with DAG(
         task_id="silver_to_gold",
         bash_command=f"""
             cd /opt/spark-jobs && \
-            spark-submit \
-                --master local[*] \
-                --driver-memory 1g \
-                --conf spark.sql.adaptive.enabled=true \
-                silver_to_gold.py {PROCESS_DATE}
+            DATA_ROOT=/opt/data PYTHONUNBUFFERED=1 \
+            python3 -u silver_to_gold.py {PROCESS_DATE}
         """,
         doc="Spark job: build fact/dimension tables from Silver into Gold layer.",
     )

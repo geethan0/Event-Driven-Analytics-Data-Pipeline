@@ -11,7 +11,7 @@ services:
     networks:
       - pipeline-net
     healthcheck:
-      test: echo ruok | nc localhost 2181 | grep imok
+      test: echo srvr | nc localhost 2181 | grep Mode
       interval: 10s
       timeout: 5s
       retries: 5
@@ -66,11 +66,9 @@ services:
 
   # ─── Apache Spark Master ───
   spark-master:
-    image: bitnami/spark:3.5
+    image: spark:3.5.7-java17-python3
     container_name: spark-master
-    environment:
-      SPARK_MODE: master
-      SPARK_MASTER_HOST: spark-master
+    command: ["sleep", "infinity"]
     ports:
       - "8080:8080"   # Spark UI
       - "7077:7077"   # Spark master port
@@ -83,15 +81,11 @@ services:
 
   # ─── Apache Spark Worker ───
   spark-worker:
-    image: bitnami/spark:3.5
+    image: spark:3.5.7-java17-python3
     container_name: spark-worker
     depends_on:
       - spark-master
-    environment:
-      SPARK_MODE: worker
-      SPARK_MASTER_URL: spark://spark-master:7077
-      SPARK_WORKER_MEMORY: 2G
-      SPARK_WORKER_CORES: 2
+    command: ["sleep", "infinity"]
     volumes:
       - ./spark:/opt/spark-jobs
       - ./scripts:/opt/scripts
@@ -101,7 +95,9 @@ services:
 
   # ─── Airflow Webserver ───
   airflow-webserver:
-    image: apache/airflow:2.8.1-python3.11
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
     container_name: airflow-webserver
     depends_on:
       airflow-init:
@@ -126,7 +122,9 @@ services:
 
   # ─── Airflow Scheduler ───
   airflow-scheduler:
-    image: apache/airflow:2.8.1-python3.11
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
     container_name: airflow-scheduler
     depends_on:
       airflow-init:
@@ -143,7 +141,9 @@ services:
 
   # ─── Airflow Init (one-time setup) ───
   airflow-init:
-    image: apache/airflow:2.8.1-python3.11
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
     container_name: airflow-init
     depends_on:
       postgres:
@@ -160,6 +160,26 @@ services:
           --role Admin
           --email admin@example.com
       "
+    networks:
+      - pipeline-net
+
+  # ─── Streamlit Dashboard ───
+  dashboard:
+    build:
+      context: .
+      dockerfile: dashboard/Dockerfile
+    container_name: streamlit-dashboard
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_DB: airflow
+      PG_USER: pipeline
+      PG_PASSWORD: pipeline123
+    ports:
+      - "8501:8501"
     networks:
       - pipeline-net
 

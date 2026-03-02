@@ -36,35 +36,35 @@ if [ "$MODE" == "docker" ]; then
 
     echo ""
     echo "── Step 2: Produce Events ──"
-    docker compose exec -T spark-master pip install kafka-python faker --quiet 2>/dev/null || true
-    docker compose exec -T -e DATA_ROOT=/opt/data spark-master python3 /opt/scripts/event_producer.py \
+    docker compose exec -T -u 0 spark-master python3 -m pip install --no-cache-dir kafka-python faker
+    docker compose exec -T -e DATA_ROOT=/opt/data -e PYTHONUNBUFFERED=1 spark-master python3 -u /opt/scripts/event_producer.py \
         --bootstrap-servers kafka:29092 \
         --events-per-second 100 \
         --total-events 10000
 
     echo ""
     echo "── Step 3: Consume to Bronze ──"
-    docker compose exec -T -e DATA_ROOT=/opt/data spark-master python3 /opt/scripts/kafka_consumer_bronze.py \
+    docker compose exec -T -e DATA_ROOT=/opt/data -e PYTHONUNBUFFERED=1 spark-master python3 -u /opt/scripts/kafka_consumer_bronze.py \
         --bootstrap-servers kafka:29092 \
         --max-events 10000
 
     echo ""
     echo "── Step 4: Bronze → Silver (Spark) ──"
-    docker compose exec -T -e DATA_ROOT=/opt/data spark-master spark-submit \
+    docker compose exec -T -e DATA_ROOT=/opt/data spark-master /opt/spark/bin/spark-submit \
         --master local[*] \
         /opt/spark-jobs/bronze_to_silver.py "$PROCESS_DATE"
 
     echo ""
     echo "── Step 5: Silver → Gold (Spark) ──"
-    docker compose exec -T -e DATA_ROOT=/opt/data spark-master spark-submit \
+    docker compose exec -T -e DATA_ROOT=/opt/data spark-master /opt/spark/bin/spark-submit \
         --master local[*] \
         /opt/spark-jobs/silver_to_gold.py "$PROCESS_DATE"
 
     echo ""
     echo "── Step 6: Load to PostgreSQL ──"
-    docker compose exec -T spark-master pip install psycopg2-binary --quiet 2>/dev/null || true
+    docker compose exec -T -u 0 spark-master python3 -m pip install --no-cache-dir psycopg2-binary
     docker compose exec -T -e DATA_ROOT=/opt/data -e PG_HOST=postgres spark-master \
-        python3 /opt/scripts/load_to_postgres.py "$PROCESS_DATE"
+        python3 -u /opt/scripts/load_to_postgres.py "$PROCESS_DATE"
 
     echo ""
     echo "── Step 7: Run Analytics Queries ──"
@@ -81,12 +81,17 @@ if [ "$MODE" == "docker" ]; then
     echo "Airflow UI: http://localhost:8081 (admin/admin)"
 
     echo ""
+    echo "── Step 9: Start Streamlit Dashboard ──"
+    docker compose up -d dashboard
+    echo "Dashboard UI: http://localhost:8501"
+
+    echo ""
     echo "╔══════════════════════════════════════════════════╗"
     echo "║  Pipeline Complete!                              ║"
     echo "║                                                  ║"
     echo "║  UIs:                                            ║"
-    echo "║    Spark:   http://localhost:8080                 ║"
     echo "║    Airflow: http://localhost:8081                 ║"
+    echo "║    Dashboard: http://localhost:8501               ║"
     echo "║    PostgreSQL: localhost:5432                     ║"
     echo "║                                                  ║"
     echo "║  Connect to warehouse:                           ║"

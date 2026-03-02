@@ -101,7 +101,7 @@ def main(process_date: str = None):
     # ═══════════════════════════════════════════
     users_file = os.path.join(data_root, "users.json")
     if os.path.exists(users_file):
-        df_users = spark.read.json(users_file).select(
+        df_users = spark.read.option("multiLine", "true").json(users_file).select(
             "user_id", "user_name", "user_email", "user_tier",
             "signup_date", "country"
         ).dropDuplicates(["user_id"])
@@ -114,7 +114,7 @@ def main(process_date: str = None):
     # ═══════════════════════════════════════════
     products_file = os.path.join(data_root, "products.json")
     if os.path.exists(products_file):
-        df_products = spark.read.json(products_file).select(
+        df_products = spark.read.option("multiLine", "true").json(products_file).select(
             "product_id", "name", "category", "subcategory", "price"
         ).withColumnRenamed("name", "product_name") \
          .dropDuplicates(["product_id"])

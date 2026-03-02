@@ -1,7 +1,5 @@
-# Data layers
-data/bronze/
-data/silver/
-data/gold/
+# Data layers / generated runtime data
+data/
 
 # Python
 __pycache__/

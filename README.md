@@ -46,8 +46,8 @@ End-to-end data engineering project that ingests synthetic e-commerce events fro
 ```
 
 3. Access services:
-   - Spark UI: `http://localhost:8080`
    - Airflow UI: `http://localhost:8081` (`admin/admin`)
+   - Streamlit Dashboard: `http://localhost:8501`
    - PostgreSQL: `localhost:5432` (`pipeline/pipeline123`)
 
 ## Local Setup (Optional)
@@ -67,9 +67,36 @@ After pipeline data is loaded into PostgreSQL:
 jupyter notebook notebooks/business_insights_dashboard.ipynb
 ```
 
+## Streamlit Dashboard
+
+A simple UI is available at `dashboard/app.py`.
+
+```bash
+streamlit run dashboard/app.py
+```
+
+By default, it connects to:
+- `PG_HOST=localhost`
+- `PG_PORT=5432`
+- `PG_DB=airflow`
+- `PG_USER=pipeline`
+- `PG_PASSWORD=pipeline123`
+
+### Run Dashboard in Docker
+
+```bash
+docker compose up -d dashboard
+```
+
+Open: `http://localhost:8501`
+
+## Notes
+
+- First Docker run may take several minutes while images build and dependencies install.
+- Spark jobs run in local mode inside containers, so startup and transformation steps can appear slow on first execution.
+
 ## Resume Summary
 
 - Processes 10,000+ synthetic events per run/day scenario.
 - Implements Bronze-Silver-Gold lakehouse-style layering.
 - Produces warehouse-ready fact/dimension tables for analytics.
-
