@@ -1,0 +1,35 @@
+# Data layers
+data/bronze/
+data/silver/
+data/gold/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Environment
+.env
+
+# Docker
+postgres-data/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Runtime artifacts
+airflow/logs/
+airflow/plugins/

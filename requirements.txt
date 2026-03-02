@@ -1,0 +1,8 @@
+kafka-python==2.0.2
+faker==22.5.1
+psycopg2-binary==2.9.9
+pyspark==3.5.0
+pandas==2.1.4
+matplotlib==3.8.2
+seaborn==0.13.2
+jupyter==1.0.0
