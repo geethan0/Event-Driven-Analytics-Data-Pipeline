@@ -14,7 +14,7 @@ DB_CONFIG = {
     "port": int(os.getenv("PG_PORT", 5432)),
     "dbname": os.getenv("PG_DB", "airflow"),
     "user": os.getenv("PG_USER", "pipeline"),
-    "password": os.getenv("PG_PASSWORD", "pipeline123"),
+    "password": os.getenv("PG_PASSWORD", ""),
 }
 
 

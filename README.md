@@ -39,16 +39,28 @@ End-to-end data engineering project that ingests synthetic e-commerce events fro
 ## Quick Start (Docker)
 
 1. Install Docker + Docker Compose.
-2. Run:
+2. Create local runtime config:
+
+```bash
+cp .env.example .env
+```
+
+3. Generate a Fernet key and set it in `.env`:
+
+```bash
+openssl rand -base64 32
+```
+
+4. Run:
 
 ```bash
 ./run_pipeline.sh docker
 ```
 
-3. Access services:
-   - Airflow UI: `http://localhost:8081` (`admin/admin`)
+5. Access services:
+   - Airflow UI: `http://localhost:8081` (`AIRFLOW_ADMIN_USERNAME` / `AIRFLOW_ADMIN_PASSWORD` from `.env`)
    - Streamlit Dashboard: `http://localhost:8501`
-   - PostgreSQL: `localhost:5432` (`pipeline/pipeline123`)
+   - PostgreSQL: `localhost:5432` (`PG_USER` / `PG_PASSWORD` from `.env`)
 
 ## Local Setup (Optional)
 
@@ -80,7 +92,7 @@ By default, it connects to:
 - `PG_PORT=5432`
 - `PG_DB=airflow`
 - `PG_USER=pipeline`
-- `PG_PASSWORD=pipeline123`
+- `PG_PASSWORD` from your shell or `.env`
 
 ### Run Dashboard in Docker
 
@@ -94,6 +106,23 @@ Open: `http://localhost:8501`
 
 - First Docker run may take several minutes while images build and dependencies install.
 - Spark jobs run in local mode inside containers, so startup and transformation steps can appear slow on first execution.
+
+## Security and Git Push Hygiene
+
+- Never commit `.env` or other secret-bearing env files (`.env.*` is ignored, except `.env.example`).
+- Keep credentials in environment variables only; avoid hardcoding passwords or keys in source files.
+- Before each push, run:
+
+```bash
+git status --short
+git diff --cached
+```
+
+- Optional local secret scan before push:
+
+```bash
+rg -n "(?i)(password|secret|api[_-]?key|token)" .
+```
 
 ## Resume Summary
 

@@ -103,8 +103,8 @@ with DAG(
         task_id="load_to_warehouse",
         bash_command=f"""
             cd /opt/scripts && \
-            PG_HOST=postgres PG_PORT=5432 PG_DB=airflow \
-            PG_USER=pipeline PG_PASSWORD=pipeline123 \
+            PG_HOST="${{PG_HOST:-postgres}}" PG_PORT="${{PG_PORT:-5432}}" PG_DB="${{PG_DB:-airflow}}" \
+            PG_USER="${{PG_USER:-pipeline}}" PG_PASSWORD="${{PG_PASSWORD:?PG_PASSWORD not set}}" \
             python3 load_to_postgres.py {PROCESS_DATE}
         """,
         doc="Load Gold layer data into PostgreSQL analytics warehouse.",
@@ -114,7 +114,7 @@ with DAG(
     quality_checks = BashOperator(
         task_id="data_quality_checks",
         bash_command="""
-            PGPASSWORD=pipeline123 psql -h postgres -U pipeline -d airflow -c "
+            PGPASSWORD="${PG_PASSWORD:?PG_PASSWORD not set}" psql -h "${PG_HOST:-postgres}" -U "${PG_USER:-pipeline}" -d "${PG_DB:-airflow}" -c "
                 SELECT 'fact_events' AS table_name, COUNT(*) AS row_count FROM analytics.fact_events
                 UNION ALL
                 SELECT 'dim_users', COUNT(*) FROM analytics.dim_users
