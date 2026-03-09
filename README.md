@@ -51,13 +51,18 @@ cp .env.example .env
 openssl rand -base64 32
 ```
 
-4. Run:
+4. Ensure these required values are set in `.env`:
+- `PG_PASSWORD`
+- `AIRFLOW_ADMIN_PASSWORD`
+- `AIRFLOW__CORE__FERNET_KEY`
+
+5. Run:
 
 ```bash
 ./run_pipeline.sh docker
 ```
 
-5. Access services:
+6. Access services:
    - Airflow UI: `http://localhost:8081` (`AIRFLOW_ADMIN_USERNAME` / `AIRFLOW_ADMIN_PASSWORD` from `.env`)
    - Streamlit Dashboard: `http://localhost:8501`
    - PostgreSQL: `localhost:5432` (`PG_USER` / `PG_PASSWORD` from `.env`)

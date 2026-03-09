@@ -48,7 +48,7 @@ services:
     container_name: postgres
     environment:
       POSTGRES_USER: ${PG_USER:-pipeline}
-      POSTGRES_PASSWORD: ${PG_PASSWORD:-change_me_local_only}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?Set PG_PASSWORD in .env}
       POSTGRES_DB: ${PG_DB:-airflow}
     ports:
       - "5432:5432"
@@ -104,19 +104,19 @@ services:
         condition: service_completed_successfully
     environment: &airflow-env
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
-      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: ${AIRFLOW__DATABASE__SQL_ALCHEMY_CONN:-postgresql+psycopg2://pipeline:change_me_local_only@postgres:5432/airflow}
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: ${AIRFLOW__DATABASE__SQL_ALCHEMY_CONN:-postgresql+psycopg2://${PG_USER:-pipeline}:${PG_PASSWORD:?Set PG_PASSWORD in .env}@postgres:5432/${PG_DB:-airflow}}
       AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW__CORE__FERNET_KEY:?Set AIRFLOW__CORE__FERNET_KEY in .env}
       AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
       AIRFLOW__WEBSERVER__EXPOSE_CONFIG: 'true'
       AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
       AIRFLOW_ADMIN_USERNAME: ${AIRFLOW_ADMIN_USERNAME:-admin}
-      AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:-admin}
+      AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:?Set AIRFLOW_ADMIN_PASSWORD in .env}
       AIRFLOW_ADMIN_EMAIL: ${AIRFLOW_ADMIN_EMAIL:-admin@example.com}
       PG_HOST: ${PG_HOST:-postgres}
       PG_PORT: ${PG_PORT:-5432}
       PG_DB: ${PG_DB:-airflow}
       PG_USER: ${PG_USER:-pipeline}
-      PG_PASSWORD: ${PG_PASSWORD:-change_me_local_only}
+      PG_PASSWORD: ${PG_PASSWORD:?Set PG_PASSWORD in .env}
     volumes:
       - ./airflow/dags:/opt/airflow/dags
       - ./data:/opt/data
@@ -185,7 +185,7 @@ services:
       PG_PORT: ${PG_PORT:-5432}
       PG_DB: ${PG_DB:-airflow}
       PG_USER: ${PG_USER:-pipeline}
-      PG_PASSWORD: ${PG_PASSWORD:-change_me_local_only}
+      PG_PASSWORD: ${PG_PASSWORD:?Set PG_PASSWORD in .env}
     ports:
       - "8501:8501"
     networks:
